@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>حروف مع عزيز - النسخة المحدثة</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+:root {
+  --green:#10b981; --green-dark:#059669; --green-light:#6ee7b7;
+  --orange:#f97316; --orange-dark:#ea580c; --orange-light:#fdba74;
+  --bg:#0f172a; --bg2:#1e293b; --bg3:#334155;
+  --text:#f8fafc; --text2:#94a3b8; --border:#334155; --gold:#fbbf24;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;align-items:center;overflow-x:hidden;}
+
+/* ===== ROLE PICKER ===== */
+#rolePicker{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;gap:24px;padding:24px;}
+.role-title{font-size:32px;font-weight:900;background:linear-gradient(135deg, var(--gold), #fff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:8px;}
+.role-sub{font-size:16px;color:var(--text2);margin-bottom:16px;text-align:center;}
+.role-cards{display:flex;flex-wrap:wrap;gap:20px;justify-content:center;}
+.role-card{width:200px;padding:30px 20px;border-radius:24px;border:1px solid var(--border);background:var(--bg2);cursor:pointer;text-align:center;transition:all 0.3s cubic-bezier(0.4, 0, 0.2, 1);display:flex;flex-direction:column;align-items:center;gap:15px;box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);}
+.role-card:hover{transform:translateY(-8px); border-color: var(--text2);}
+.role-card i{width:40px; height:40px;}
+.role-card.host{border-color:var(--gold);}
+.role-card.green-card i{color:var(--green);}
+.role-card.orange-card i{color:var(--orange);}
+.role-name{font-size:18px;font-weight:700;}
+.role-desc{font-size:12px;color:var(--text2);}
+
+/* ===== SHARED HEADER ===== */
+.header{width:100%;background:var(--bg2);border-bottom:2px solid var(--border);padding:12px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+.logo{font-size:22px;font-weight:900;color:var(--gold); display:flex; align-items:center; gap:8px;}
+.conn-area{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text2);}
+.conn-dot{width:8px;height:8px;border-radius:50%;background:#ef4444;transition:background 0.3s;}
+.conn-dot.on{background:var(--green); box-shadow:0 0 8px var(--green);}
+
+/* ===== HOST VIEW ===== */
+#hostView{display:none;flex-direction:column;align-items:center;width:100%;max-width:1100px;padding:18px 14px;gap:18px;}
+.round-badge{background:var(--bg3);border:1px solid var(--border);padding:5px 12px;border-radius:20px;font-weight:700;font-size:13px;color:var(--text2); display:flex; align-items:center; gap:5px;}
+
+.scoreboard{display:flex;gap:12px;width:100%;max-width:850px;align-items:stretch;}
+.team-card{flex:1;border-radius:18px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:4px;border:2px solid transparent;background:var(--bg2);position:relative; transition:0.3s;}
+.team-card.green{border-bottom: 4px solid var(--green);}
+.team-card.orange{border-bottom: 4px solid var(--orange);}
+
+.team-score{font-size:52px;font-weight:900;line-height:1;}
+.green .team-score{color:var(--green);}
+.orange .team-score{color:var(--orange);}
+
+.host-buzz-btn{width:70px;height:70px;border-radius:50%;border:none;background:var(--bg3);color:white;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.2s;}
+.host-buzz-btn.green-buzz{background:var(--green); animation: pulse 0.5s infinite;}
+.host-buzz-btn.orange-buzz{background:var(--orange); animation: pulse 0.5s infinite;}
+@keyframes pulse { 0% {transform: scale(1);} 50% {transform: scale(1.1);} 100% {transform: scale(1);} }
+
+/* ===== GRID ===== */
+.grid-section{display:flex;flex-direction:column;align-items:center;gap:8px;}
+.grid{display:grid;grid-template-columns:repeat(5,70px);grid-template-rows:repeat(5,70px);gap:8px; padding:15px; background:var(--bg2); border-radius:20px;}
+.cell{width:70px;height:70px;border-radius:12px;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;cursor:pointer;transition:0.2s;color:var(--text2);}
+.cell.green{background:var(--green); color:white;}
+.cell.orange{background:var(--orange); color:white;}
+.cell.sel{border:3px solid var(--gold); transform:scale(1.05);}
+
+/* ===== CONTROLS & MODALS ===== */
+.controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;}
+.ctrl-btn{background:var(--bg3);border:1px solid var(--border);color:white;padding:8px 16px;border-radius:10px;cursor:pointer;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;}
+
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:150;align-items:center;justify-content:center;}
+.modal-overlay.show{display:flex;}
+.modal{background:var(--bg2);border-radius:24px;padding:25px;max-width:450px;width:90%;text-align:center;border:1px solid var(--border);}
+
+/* ===== TEAM VIEW ===== */
+.big-buzz-btn{width:220px;height:220px;border-radius:50%;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;transition:0.1s;}
+.big-buzz-btn.green-team{background:var(--green); box-shadow: 0 10px 30px rgba(16,185,129,0.4);}
+.big-buzz-btn.orange-team{background:var(--orange); box-shadow: 0 10px 30px rgba(249,115,22,0.4);}
+.big-buzz-btn:active{transform:scale(0.92);}
+
+@media(max-width:600px){
+  .grid{grid-template-columns:repeat(5,55px);grid-template-rows:repeat(5,55px);gap:6px;}
+  .cell{width:55px;height:55px;font-size:20px;}
+}
+</style>
+</head>
+<body>
+
+<div id="rolePicker">
+  <div class="role-title">حروف مع عزيز</div>
+  <div class="role-sub">اختر دورك للبدء</div>
+  <div class="role-cards">
+    <div class="role-card host" onclick="setRole('host')">
+      <i data-lucide="mic"></i>
+      <div class="role-name" style="color:var(--gold)">المقدم</div>
+    </div>
+    <div class="role-card green-card" onclick="setRole('green')">
+      <i data-lucide="shield"></i>
+      <div class="role-name" style="color:var(--green)">الفريق الأخضر</div>
+    </div>
+    <div class="role-card orange-card" onclick="setRole('orange')">
+      <i data-lucide="shield"></i>
+      <div class="role-name" style="color:var(--orange)">الفريق البرتقالي</div>
+    </div>
+  </div>
+</div>
+
+<div class="header" id="mainHeader" style="display:none;">
+  <div class="logo"><i data-lucide="award"></i> حروف</div>
+  <div class="game-title" id="headerTitle">حروف مع عزيز</div>
+  <div class="conn-area"><div class="conn-dot" id="connDot"></div><span id="connText">متصل</span></div>
+</div>
+
+<div id="hostView">
+  <div class="scoreboard">
+    <div class="team-card green">
+      <div class="team-score" id="scoreGreen">0</div>
+      <div style="display:flex; gap:5px;">
+        <button class="ctrl-btn" onclick="addScore('green',1)">+</button>
+        <button class="ctrl-btn" onclick="addScore('green',-1)">-</button>
+      </div>
+    </div>
+    
+    <div style="display:flex; flex-direction:column; align-items:center; justify-content:center;">
+      <button class="host-buzz-btn" id="hostBuzzBtn" onclick="remove(ref(db,'game/buzz'))"><i data-lucide="bell"></i></button>
+    </div>
+
+    <div class="team-card orange">
+      <div class="team-score" id="scoreOrange">0</div>
+      <div style="display:flex; gap:5px;">
+        <button class="ctrl-btn" onclick="addScore('orange',1)">+</button>
+        <button class="ctrl-btn" onclick="addScore('orange',-1)">-</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-section">
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <div class="controls">
+    <button class="ctrl-btn" onclick="newGame()"><i data-lucide="rotate-ccw"></i> لعبة جديدة</button>
+  </div>
+</div>
+
+<div id="teamView" style="display:none; flex-direction:column; align-items:center; justify-content:center; min-height:80vh; gap:30px; padding:20px;">
+  <div id="teamBadge" style="font-size:24px; font-weight:900;">الفريق</div>
+  <div style="background:var(--bg2); padding:30px; border-radius:20px; border:1px solid var(--border); text-align:center; width:100%; max-width:400px;">
+      <div id="tqLetter" style="font-size:60px; font-weight:900; color:var(--gold);">—</div>
+      <div id="tqText" style="color:var(--text); font-size:20px; margin-top:10px;">انتظر السؤال...</div>
+  </div>
+  <button class="big-buzz-btn" id="bigBuzzBtn" onclick="teamBuzz()">
+      <i data-lucide="bell-ring" style="width:60px; height:60px; color:white;"></i>
+  </button>
+  <div id="buzzStatusLbl" style="font-weight:bold; font-size:18px;">جاهز</div>
+</div>
+
+<div class="modal-overlay" id="qModal">
+  <div class="modal">
+    <div id="modalLetter" style="font-size:70px; font-weight:900; color:var(--gold);">؟</div>
+    <div id="modalQuestion" style="font-size:18px; color:white; margin:15px 0; min-height:50px;">السؤال يظهر هنا</div>
+    <div id="modalAnswer" style="font-size:14px; color:var(--green-light); margin-bottom:20px; display:none;">الجواب: ...</div>
+    <div class="controls">
+      <button class="ctrl-btn" onclick="document.getElementById('modalAnswer').style.display='block'">كشف الجواب</button>
+      <button class="ctrl-btn" onclick="giveCell('green')" style="background:var(--green); border:none;">للأخضر</button>
+      <button class="ctrl-btn" onclick="giveCell('orange')" style="background:var(--orange); border:none;">للبرتقالي</button>
+      <button class="ctrl-btn" onclick="closeModal()">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
+import { getDatabase, ref, onValue, set, remove } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-database.js";
+
+lucide.createIcons();
+
+// --- مصفوفة الأسئلة الجاهزة ---
+const BUILTIN = {
+  'أ': {q: 'أول عاصمة في تاريخ الدولة الإسلامية؟', a: 'المدينة المنورة'},
+  'ب': {q: 'ثاني أكبر محيط في العالم مساحةً؟', a: 'الأطلسي'},
+  'ت': {q: 'دولة أفريقية عاصمتها تونس؟', a: 'تونس'},
+  'ث': {q: 'ما هو الاسم الذي يطلق على صغير الثعلب؟', a: 'هجرس'},
+  'ج': {q: 'أكبر جزيرة في العالم مساحةً؟', a: 'جرينلاند'},
+  'ح': {q: 'طائر يضرب به المثل في حدة البصر؟', a: 'الحدأة'},
+  'خ': {q: 'اللقب الذي أطلق على الخليفة عمر بن الخطاب؟', a: 'الفاروق'},
+  'د': {q: 'ما هي عاصمة سوريا؟', a: 'دمشق'},
+  'ذ': {q: 'ما هو المعدن الذي يسمى المعدن النفيس؟', a: 'الذهب'},
+  'ر': {q: 'ما هو الكوكب الملقب بالكوكب الأحمر؟', a: 'المريخ'},
+  'ز': {q: 'الحيوان الذي لا ينام إلا وهو واقف؟', a: 'الزرافة'},
+  'س': {q: 'ما هو الاسم القديم لفرنسا؟', a: 'بلاد الغال'},
+  'ش': {q: 'ما هو الشيء الذي له أسنان ولا يعض؟', a: 'المشط'},
+  'ص': {q: 'ما هو أقرب الكواكب إلى الشمس؟', a: 'عطارد'},
+  'ض': {q: 'ما هو اللقب الذي يطلق على اللغة العربية؟', a: 'لغة الضاد'},
+  'ط': {q: 'ما هو أسرع الطيور في العالم؟', a: 'الصقر'},
+  'ظ': {q: 'ما هو عكس كلمة النور؟', a: 'الظلام'},
+  'ع': {q: 'ما هو الاسم الذي يطلق على صغير الغزال؟', a: 'الخشف'},
+  'غ': {q: 'ما هو الغاز المسمى بغاز الضحك؟', a: 'أكسيد النيتروز'},
+  'ف': {q: 'ما هي عاصمة فلسطين الأبدية؟', a: 'القدس'},
+  'ق': {q: 'الدولة التي تسمى بلد المليون شهيد؟', a: 'الجزائر'},
+  'ك': {q: 'أكبر دول العالم من حيث المساحة؟', a: 'روسيا'},
+  'ل': {q: 'ما هي عاصمة الجمهورية اللبنانية؟', a: 'بيروت'},
+  'م': {q: 'ما هو أصلد مادة طبيعية في الأرض؟', a: 'الألماس'},
+  'ن': {q: 'الحيوان الذي يلقب بسفينة الصحراء؟', a: 'الجمل'},
+  'هـ': {q: 'ما هو صوت الأسد؟', a: 'زئير'},
+  'و': {q: 'ما هي أكبر قارات العالم مساحة؟', a: 'آسيا'},
+  'ي': {q: 'ما هي العملة الرسمية لليابان؟', a: 'الين'}
+};
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBj24DgWZ-2CIO7GUv3pBV2BH03PFCDhUg",
+  authDomain: "nma1-next.firebaseapp.com",
+  databaseURL: "https://nma1-next-default-rtdb.firebaseio.com",
+  projectId: "nma1-next",
+  appId: "1:467368235744:web:3e7b473c7b0cc980c73685"
+};
+const fbApp = initializeApp(firebaseConfig);
+const db = getDatabase(fbApp);
+window.db = db; window.ref = ref; window.remove = remove;
+
+const LETTERS=['أ','ب','ت','ث','ج','ح','خ','د','ذ','ر','ز','س','ش','ص','ض','ط','ظ','ع','غ','ف','ق','ك','ل','م','ن'];
+let ROLE = new URLSearchParams(location.search).get('role');
+let grid=Array(25).fill(null), gridL=[], selCell=null, hScores={green:0,orange:0};
+
+window.setRole = function(r) {
+  const url = new URL(location.href); url.searchParams.set('role', r);
+  location.href = url.href;
+};
+
+if(ROLE) {
+  document.getElementById('rolePicker').style.display='none';
+  document.getElementById('mainHeader').style.display='flex';
+  ROLE === 'host' ? initHost() : initTeam(ROLE);
+}
+
+function initHost(){
+  document.getElementById('hostView').style.display='flex';
+  if(!gridL.length) { gridL = [...LETTERS].sort(()=>Math.random()-0.5).slice(0,25); }
+  renderGrid();
+  onValue(ref(db,'game/buzz'), snap => {
+    const buzz=snap.val();
+    const btn=document.getElementById('hostBuzzBtn');
+    btn.className = (buzz && buzz.winner) ? 'host-buzz-btn ' + buzz.winner + '-buzz' : 'host-buzz-btn';
+  });
+}
+
+function renderGrid(){
+  const el=document.getElementById('grid'); el.innerHTML='';
+  for(let i=0;i<25;i++){
+    const c=document.createElement('div');
+    c.className='cell'+(grid[i]?' '+grid[i]:'')+(selCell===i?' sel':'');
+    c.textContent=gridL[i];
+    if(!grid[i]) c.onclick=()=>openModal(i);
+    el.appendChild(c);
+  }
+}
+
+window.openModal = function(idx){
+    selCell=idx; 
+    const letter = gridL[idx];
+    const data = BUILTIN[letter] || {q:'لا يوجد سؤال لهذا الحرف', a:'---'};
+    
+    document.getElementById('modalLetter').textContent=letter;
+    document.getElementById('modalQuestion').textContent=data.q;
+    document.getElementById('modalAnswer').textContent='الجواب: ' + data.a;
+    document.getElementById('modalAnswer').style.display='none';
+    document.getElementById('qModal').classList.add('show');
+    
+    set(ref(db,'game/current'), {letter, q: data.q});
+    renderGrid();
+};
+
+window.closeModal = function(){
+    document.getElementById('qModal').classList.remove('show');
+    selCell=null; 
+    set(ref(db,'game/current'), {letter:'—', q:'انتظر السؤال...'});
+    remove(ref(db,'game/buzz'));
+    renderGrid();
+};
+
+window.giveCell = function(team){
+    if(selCell===null) return;
+    grid[selCell]=team; closeModal();
+};
+
+window.addScore = function(t,v){
+    hScores[t] = Math.max(0, hScores[t]+v);
+    document.getElementById('score'+(t==='green'?'Green':'Orange')).textContent = hScores[t];
+};
+
+function initTeam(role){
+  document.getElementById('teamView').style.display='flex';
+  const isGreen = role === 'green';
+  document.getElementById('teamBadge').textContent = isGreen ? 'الفريق الأخضر' : 'الفريق البرتقالي';
+  document.getElementById('teamBadge').style.color = isGreen ? 'var(--green)' : 'var(--orange)';
+  document.getElementById('bigBuzzBtn').className = 'big-buzz-btn ' + (isGreen ? 'green-team' : 'orange-team');
+
+  onValue(ref(db,'game'), snap => {
+    const g=snap.val(); if(!g) return;
+    if(g.current){
+        document.getElementById('tqLetter').textContent = g.current.letter;
+        document.getElementById('tqText').textContent = g.current.q;
+    }
+    const buzz = g.buzz;
+    const lbl = document.getElementById('buzzStatusLbl');
+    if(buzz && buzz.winner){
+        lbl.textContent = (buzz.winner === role) ? 'أنت الأول!' : 'سبقك الخصم!';
+        lbl.style.color = (buzz.winner === role) ? 'var(--green)' : '#ef4444';
+    } else { lbl.textContent = 'جاهز'; lbl.style.color = 'white'; }
+  });
+}
+
+window.teamBuzz = function(){
+    set(ref(db,'game/buzz'), {winner:ROLE, time:Date.now()});
+};
+
+window.newGame = function(){
+    if(confirm('هل تريد بدء لعبة جديدة؟')){
+        location.reload();
+    }
+}
+</script>
+</body>
+</html>
